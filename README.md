@@ -12,4 +12,6 @@ Hravá fotbalová tréninková appka na 5 až 10 minut: doma (žebřík, švihad
 - Výzvy: týdenní výzva, test reakce a rekordy
 - Klubové barvy SK Union Vršovice (modrá a bílá)
 
-Otevři `index.html` nebo stránku z GitHub Pages a na telefonu ji přidej na plochu.
+Otevři `index.html` nebo stránku z GitHub Pages a na telefonu ji přidej na plochu. Po prvním otevření funguje i bez internetu. Na iPhonu si před přidáním na plochu ulož zálohu a v nové ikoně ji obnov.
+
+Soubory: `index.html` je celá appka, `sw.js` provoz bez internetu, `manifest.webmanifest` a `icon-*.png` ikona na ploše.
