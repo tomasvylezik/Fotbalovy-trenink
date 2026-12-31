@@ -937,7 +937,7 @@ const PROFS={krystof:{n:'Kryštof',gen:'Kryštofův',voc:'Kryštofe'},robin:{n:'
 let PROF='krystof';try{const q=localStorage.getItem('kt_prof');if(PROFS[q])PROF=q}catch(e){}
 const P=PROFS[PROF],SKEY=PROF==='krystof'?'kt_state':'kt_state_'+PROF,DBDOC=PROF==='krystof'?'progress':'progress_'+PROF;
 // Supabase pro porovnání mezi telefony: doplnit veřejný (anon/publishable) klíč, tabulka public.kluci
-const SB_URL='https://onfjjpibituelretyhfb.supabase.co',SB_KEY='';
+const SB_URL='https://onfjjpibituelretyhfb.supabase.co',SB_KEY='sb_publishable_ExDcxn0NY25asHvBdkALWw_Q-_vCAve';
 // ---------- state ----------
 const blank=()=>({v:1,sessions:[]});
 let S=blank();
@@ -1022,8 +1022,10 @@ function shAct(a){const msg=t=>{const m=document.getElementById('shmsg');if(m)m.
  if(a==='read'){const t=document.getElementById('shta').value,m=t.match(/KT1:([A-Za-z0-9+/=]+)/);if(!m){msg('Ve zprávě nejsou výsledky. Zkopíruj celou zprávu.');return}try{const o=JSON.parse(b64d(m[1]));if(!PROFS[o.name]){msg('Neznámý hráč.');return}if(o.name===PROF){msg('To jsou výsledky hráče, který je teď vybraný na tomhle telefonu.');return}const r=remGet();r[o.name]=o;remSet(r);render();say('Výsledky hráče '+PROFS[o.name].n+' jsou načtené.')}catch(e){msg('Zprávu se nepodařilo přečíst.')}}
  function showTa(txt){const b=document.getElementById('shbox');b.hidden=false;const t=document.getElementById('shta');t.value=txt;t.select();msg('Zkopíruj text a pošli ho.')}}
 let SBT=null;
-function sbPush(){if(!SB_KEY)return;clearTimeout(SBT);SBT=setTimeout(()=>{try{const o=sumOf2(S,PROF);o.upd=Date.now();fetch(SB_URL+'/rest/v1/kluci',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({id:PROF,data:o,updated_at:new Date().toISOString()})}).catch(()=>{})}catch(e){}},1500)}
-function sbPull(){if(!SB_KEY)return;try{fetch(SB_URL+'/rest/v1/kluci?select=id,data',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}).then(r=>r.ok?r.json():[]).then(rows=>{const r=remGet();let ch=0;(rows||[]).forEach(x=>{if(PROFS[x.id]&&x.id!==PROF&&x.data&&(!r[x.id]||(x.data.upd||0)>(r[x.id].upd||0))){r[x.id]=x.data;ch=1}});if(ch){remSet(r);if(tab==='trofeje'&&!document.getElementById('ov').classList.contains('on'))render()}}).catch(()=>{})}catch(e){}}
+// Telefon s menším počtem bodů (nový prohlížeč, prázdná data) nepřepíše lepší souhrn téhož hráče v Supabase.
+let SBOWN=null;
+function sbPush(){if(!SB_KEY)return;clearTimeout(SBT);SBT=setTimeout(()=>{try{const o=sumOf2(S,PROF);if(SBOWN&&(SBOWN.xp||0)>(o.xp||0))return;o.upd=Date.now();SBOWN=o;fetch(SB_URL+'/rest/v1/kluci',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({id:PROF,data:o,updated_at:new Date().toISOString()})}).catch(()=>{})}catch(e){}},1500)}
+function sbPull(){if(!SB_KEY)return;try{fetch(SB_URL+'/rest/v1/kluci?select=id,data',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}).then(r=>r.ok?r.json():[]).then(rows=>{const r=remGet();let ch=0;(rows||[]).forEach(x=>{if(x.id===PROF&&x.data)SBOWN=x.data;if(PROFS[x.id]&&x.id!==PROF&&x.data&&(!r[x.id]||(x.data.upd||0)>(r[x.id].upd||0))){r[x.id]=x.data;ch=1}});if(ch){remSet(r);if(tab==='trofeje'&&!document.getElementById('ov').classList.contains('on'))render()}}).catch(()=>{})}catch(e){}}
 function testView(){const k=TW.k,t=TK[k],ls=(S.tests||[]).filter(x=>x.k===k),best=testBest(k),last=ls[ls.length-1],D=d=>{const x=parseD(d);return x.getDate()+'.'+(x.getMonth()+1)+'.'};const lastAny=(S.tests||[]).reduce((a,x)=>x.d>a?x.d:a,''),next=lastAny?addD(lastAny,30):'',due=!next||next<=today();
 return`<h3>Test rychlosti</h3><p class="note" style="margin:0 0 10px">Jednou za měsíc změř, jak je ${P.n} rychlý. Čím kratší čas, tím líp. Za test +${TEST_XP} bodů, za nový rekord +${TEST_PB}. ${due?'<b>Teď je ideální čas na test.</b>':'Další test doporučuji kolem '+D(next)+'.'}</p>
 <div class="opts" style="margin-bottom:10px">${Object.keys(TK).map(q=>`<button type="button" class="opt" data-tk="${q}" aria-pressed="${q===k}">${TK[q].n}</button>`).join('')}</div>
